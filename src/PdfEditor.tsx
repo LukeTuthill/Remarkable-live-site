@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useEffect } from 'react'
 import {
 	Box,
 	SVGContainer,
@@ -24,7 +24,12 @@ export function PdfEditor({ pdf }: { pdf: Pdf }) {
 	const components = useMemo<TLComponents>(
 		() => ({
 			PageMenu: null,
-			Overlays: () => <PageOverlayScreen pdf={pdf} />,
+			Overlays: () => (
+				<>
+					<PageOverlayScreen pdf={pdf} />
+					<PageBoundaryMask pdf={pdf} />
+				</>
+			),
 			SharePanel: () => <ExportPdfButton pdf={pdf} />,
 		}),
 		[pdf]
@@ -182,4 +187,47 @@ const PageOverlayScreen = track(function PageOverlayScreen({ pdf }: { pdf: Pdf }
 			))}
 		</>
 	)
+})
+
+const PageBoundaryMask = track(function PageBoundaryMask({ pdf }: { pdf: Pdf }) {
+	const editor = useEditor()
+
+	useEffect(() => {
+		const container = editor.getContainer()
+		
+		// Inset margin to account for brush thickness (prevents overlap at edges)
+		const BRUSH_MARGIN = 10
+		
+		const handlePointerEvent = (e: PointerEvent) => {
+			const point = editor.screenToPage({ x: e.clientX, y: e.clientY })
+			
+			// Check if point is within any page bounds with inset margin
+			const isWithinPage = pdf.pages.some((page) => {
+				const insetBounds = new Box(
+					page.bounds.x + BRUSH_MARGIN,
+					page.bounds.y + BRUSH_MARGIN,
+					page.bounds.w - BRUSH_MARGIN * 2,
+					page.bounds.h - BRUSH_MARGIN * 2
+				)
+				return insetBounds.containsPoint(point)
+			})
+			
+			if (!isWithinPage) {
+				// Stop the event from reaching tldraw
+				e.stopPropagation()
+				e.preventDefault()
+			}
+		}
+
+		// Capture pointer events before they reach tldraw
+		container.addEventListener('pointerdown', handlePointerEvent, true)
+		container.addEventListener('pointermove', handlePointerEvent, true)
+
+		return () => {
+			container.removeEventListener('pointerdown', handlePointerEvent, true)
+			container.removeEventListener('pointermove', handlePointerEvent, true)
+		}
+	}, [editor, pdf])
+
+	return null
 })

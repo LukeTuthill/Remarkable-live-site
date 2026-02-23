@@ -1,7 +1,7 @@
 import { PDFDocument } from 'pdf-lib'
 import { useState } from 'react'
 import { Editor, useEditor } from 'tldraw'
-import { Pdf } from './PdfPicker'
+import { Pdf } from './StartupOptions'
 
 export function ExportPdfButton({ pdf }: { pdf: Pdf }) {
 	const [exportProgress, setExportProgress] = useState<number | null>(null)

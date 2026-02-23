@@ -3,7 +3,7 @@
 	inset: 0;
 }
 
-.PdfEditor .PdfPicker {
+.PdfEditor .StartupOptions {
 	position: absolute;
 	inset: 1rem;
 	display: flex;
@@ -13,14 +13,14 @@
 	flex-direction: column;
 	gap: 1rem;
 }
-.PdfEditor .PdfPicker button {
+.PdfEditor .StartupOptions button {
 	padding: 0.5rem 1rem;
 	border: none;
 	background: #eee;
 	cursor: pointer;
 	font: inherit;
 }
-.PdfEditor .PdfPicker button:hover {
+.PdfEditor .StartupOptions button:hover {
 	opacity: 0.9;
 }
 

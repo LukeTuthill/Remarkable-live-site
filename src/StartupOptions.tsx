@@ -19,7 +19,7 @@ export interface Pdf {
 
 const pageSpacing = 32
 
-export function PdfPicker({ onOpenPdf }: { onOpenPdf(pdf: Pdf): void }) {
+export function StartupOptions({ onOpenPdf }: { onOpenPdf(pdf: Pdf): void }) {
 	const [isLoading, setIsLoading] = useState(false)
 
 	async function loadPdf(name: string, source: ArrayBuffer): Promise<Pdf> {
@@ -94,7 +94,7 @@ export function PdfPicker({ onOpenPdf }: { onOpenPdf(pdf: Pdf): void }) {
 		input.click()
 	}
 
-	async function onClickUseExample() {
+	async function onClickRemarkableFile() {
 		setIsLoading(true)
 		try {
 			const result = await fetch(testPdf)
@@ -105,15 +105,38 @@ export function PdfPicker({ onOpenPdf }: { onOpenPdf(pdf: Pdf): void }) {
 		}
 	}
 
+  async function onClickBlankPdf() {
+   	setIsLoading(true)
+    try {
+  		const { PDFDocument, PageSizes } = await import('pdf-lib')
+
+  		const pdfDoc = await PDFDocument.create()
+
+  		pdfDoc.addPage(PageSizes.Letter)
+
+      const pdfBytes = await pdfDoc.save()
+      const arrayBuffer = new ArrayBuffer(pdfBytes.length)
+      new Uint8Array(arrayBuffer).set(pdfBytes)
+
+  		// Convert to ArrayBuffer and load it
+  		const pdf = await loadPdf('blank.pdf', arrayBuffer)
+  		onOpenPdf(pdf)
+   	} finally {
+    		setIsLoading(false)
+  	}
+	}
+
 	if (isLoading) {
-		return <div className="PdfPicker">Loading...</div>
+		return <div className="StartupOptions">Loading...</div>
 	}
 
 	return (
-		<div className="PdfPicker">
+		<div className="StartupOptions">
 			<button onClick={onClickOpenPdf}>Load PDF</button>
 			<div>or</div>
-			<button onClick={onClickUseExample}>Load existing Remarkable file</button>
+			<button onClick={onClickBlankPdf}>Create blank PDF</button>
+			<div>or</div>
+			<button onClick={onClickRemarkableFile}>Load existing Remarkable file</button>
 		</div>
 	)
 }

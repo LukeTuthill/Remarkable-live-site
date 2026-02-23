@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import 'tldraw/tldraw.css'
 import { PdfEditor } from './PdfEditor'
-import { Pdf, PdfPicker } from './PdfPicker'
+import { Pdf, StartupOptions } from './StartupOptions'
 import './pdf-editor.css'
 
 type State =
@@ -20,7 +20,7 @@ export default function PdfEditorWrapper() {
 		case 'pick':
 			return (
 				<div className="PdfEditor">
-					<PdfPicker onOpenPdf={(pdf) => setState({ phase: 'edit', pdf })} />
+					<StartupOptions onOpenPdf={(pdf) => setState({ phase: 'edit', pdf })} />
 				</div>
 			)
 		case 'edit':
